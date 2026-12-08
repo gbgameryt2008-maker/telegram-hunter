@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>صائد اليوزرات الثلاثية</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d32;--line:#293653;--txt:#f4f7ff;--muted:#9eabc5;--accent:#62a4ff;--green:#43d6a0}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111a30,#080c17);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--txt);padding:22px 14px 40px}
+main{max-width:760px;margin:auto}.hero{text-align:center;margin:10px 0 22px}.hero h1{font-size:25px;margin:0 0 8px}.hero p{color:var(--muted);margin:0;font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 10px 30px #0003}
+label{display:block;font-size:14px;color:#cbd6ec;margin:0 0 8px}
+input,select,button{font:inherit;border-radius:12px;border:1px solid var(--line);padding:12px;background:#0d1527;color:var(--txt);width:100%}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+button{background:#243b63;border:0;font-weight:700;cursor:pointer}button.primary{background:var(--accent);color:#071225}button.secondary{background:#26334c}button:active{transform:scale(.99)}
+.stats{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:10px}.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:420px;overflow:auto}
+.item{background:#0d1527;border:1px solid var(--line);border-radius:11px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-family:ui-monospace,monospace;direction:ltr}
+.item a{color:#8bbaff;text-decoration:none;font-size:12px;white-space:nowrap}
+.note{font-size:13px;line-height:1.7;color:var(--muted)}.warn{color:#ffd38a}.good{color:var(--green)}
+@media(max-width:430px){.row{grid-template-columns:1fr}.list{grid-template-columns:1fr}.actions{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body><main>
+<header class="hero"><h1>🎯 صائد اليوزرات الثلاثية</h1><p>توليد تركيبات بالشكل a_b_c على الآيفون</p></header>
+<section class="card">
+<div class="row">
+<div><label for="chars">الحروف والأرقام المستخدمة</label><input id="chars" value="abcdefghijklmnopqrstuvwxyz0123456789" autocapitalize="off" spellcheck="false"></div>
+<div><label for="limit">عدد النتائج المعروضة</label><select id="limit"><option>100</option><option selected>300</option><option>500</option><option>1000</option></select></div>
+</div>
+<div class="actions">
+<button class="primary" id="generate">ولّد التركيبات</button><button class="secondary" id="shuffle">تركيبات عشوائية</button>
+</div>
+</section>
+<section class="card">
+<div class="stats"><span id="count">جاهز للتوليد</span><span id="total"></span></div>
+<div class="row" style="margin-bottom:10px">
+<div><label for="search">بحث داخل النتائج</label><input id="search" placeholder="مثال: k_x_d" autocapitalize="off"></div>
+<div><label for="prefix">فلترة حسب البداية</label><input id="prefix" placeholder="مثال: k_" autocapitalize="off"></div>
+</div>
+<div class="actions" style="margin:0 0 12px">
+<button id="copy">نسخ النتائج الظاهرة</button><button id="csv">تنزيل ملف TXT</button>
+</div>
+<div class="list" id="results"><div class="note">اضغط «ولّد التركيبات» لبدء الاستخدام.</div></div>
+</section>
+<section class="card">
+<strong class="warn">مهم بخصوص فحص التوفّر</strong>
+<p class="note">الصفحة تقدر تولّد اليوزرات وتفتح رابط كل اسم في تيليجرام للمراجعة، لكنها لا تستطيع تأكيد التوفّر تلقائياً من دون تحقق رسمي داخل حساب تيليجرام. فتح الرابط وحده لا يعني أن الاسم متاح للحجز. اليوزرات القصيرة قد تكون خاضعة لقواعد الأسماء القابلة للتحصيل.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let all=[],visible=[];
+function cleanChars(){return [...new Set($('chars').value.toLowerCase().replace(/[^a-z0-9]/g,''))]}
+function render(){
+ const q=$('search').value.toLowerCase().trim(),p=$('prefix').value.toLowerCase().trim();
+ visible=all.filter(x=>(!q||x.includes(q))&&(!p||x.startsWith(p))).slice(0,Number($('limit').value));
+ $('count').textContent=`المعروض: ${visible.length}`;
+ $('total').textContent=`إجمالي المولّد: ${all.length.toLocaleString('en-US')}`;
+ const root=$('results');root.innerHTML='';
+ if(!visible.length){root.innerHTML='<div class="note">ما فيش نتائج مطابقة.</div>';return}
+ const frag=document.createDocumentFragment();
+ visible.forEach(name=>{
+  const div=document.createElement('div');div.className='item';
+  const code=document.createElement('span');code.textContent=name;
+  const a=document.createElement('a');a.textContent='افتح تيليجرام ↗';a.href='https://t.me/'+name;a.target='_blank';a.rel='noopener';
+  div.append(code,a);frag.append(div);
+ });root.append(frag);
+}
+function generate(random=false){
+ const chars=cleanChars();if(chars.length<1){alert('اكتب حرفاً أو رقماً واحداً على الأقل');return}
+ all=[];
+ if(random){
+  for(let i=0;i<300;i++){let s='';for(let j=0;j<3;j++)s+=chars[Math.floor(Math.random()*chars.length)];all.push(s[0]+'_'+s[1]+'_'+s[2])}
+  all=[...new Set(all)];
+ }else{
+  for(const a of chars)for(const b of chars)for(const c of chars)all.push(`${a}_${b}_${c}`);
+ }
+ render();
+}
+$('generate').addEventListener('click',()=>generate(false));
+$('shuffle').addEventListener('click',()=>generate(true));
+$('search').addEventListener('input',render);$('prefix').addEventListener('input',render);$('limit').addEventListener('change',render);
+$('copy').addEventListener('click',async()=>{
+ if(!visible.length){alert('ما فيش نتائج لنسخها');return}
+ const text=visible.join('\n');
+ try{await navigator.clipboard.writeText(text);alert('تم نسخ النتائج الظاهرة')}catch(e){const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();document.execCommand('copy');t.remove();alert('تم النسخ')}
+});
+$('csv').addEventListener('click',()=>{
+ if(!visible.length){alert('ما فيش نتائج لتنزيلها');return}
+ const blob=new Blob([visible.join('\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='telegram_usernames.txt';a.click();URL.revokeObjectURL(url);
+});
+generate(false);
+</script></body></html>
